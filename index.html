@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Методика и оценивание — 300 вопросов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100dvh;
+      margin: 0;
+      overflow-x: hidden;
+    /* Quizizz-style answer cards (uniform neutral dark color) */
+    .opt-card {
+      transition: transform 0.12s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      min-height: 58px;
+      background: #1e293b;
+      border: 2px solid #334155;
+    }
+    .opt-card:hover:not(:disabled) {
+      background: #273549;
+      border-color: #475569;
+    }
+    .opt-card:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .opt-correct {
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%) !important;
+      border-color: #4ade80 !important;
+      box-shadow: 0 0 20px rgba(74, 222, 128, 0.35);
+      opacity: 1 !important;
+    }
+    .opt-wrong {
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%) !important;
+      border-color: #f87171 !important;
+      box-shadow: 0 0 20px rgba(248, 113, 113, 0.35);
+      opacity: 1 !important;
+    }
+    .opt-dim {
+      opacity: 0.42;
+      filter: grayscale(35%);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center">
+
+  <!-- Sticky Top Progress Bar (only visible during quiz) -->
+  <div id="top-progress-wrap" class="hidden fixed top-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-white/10">
+    <div class="w-full h-1.5 bg-slate-800">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-400 via-fuchsia-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+    </div>
+    <div class="max-w-2xl mx-auto px-3 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
+      <button onclick="goHome()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-slate-200 transition">
+        ← В меню
+      </button>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="stat-progress" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 border border-indigo-400/30 text-indigo-200">1 / 100</span>
+        <span id="stat-score" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/30 text-emerald-300">✓ 0</span>
+        <span id="stat-streak" class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/30 text-amber-300">🔥 0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Container -->
+  <main class="w-full max-w-2xl px-4 py-6 flex-1 flex flex-col justify-center">
+
+    <!-- ==================== HOME SCREEN ==================== -->
+    <section id="home-screen" class="animate-pop space-y-6 py-4">
+      <div class="text-center space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold tracking-wide uppercase">
+          Подготовка к сессии
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+          Методика и оценивание<br>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-fuchsia-300 to-emerald-300">(300 вопросов)</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base max-w-md mx-auto">
+          Methodology of foreign language education and assessment. Без таймера • Случайный порядок • Мгновенная проверка.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button onclick="startMode('part1')" class="group p-5 rounded-2xl bg-gradient-to-br from-indigo-600/90 to-violet-700/90 hover:from-indigo-500 hover:to-violet-600 border border-indigo-300/30 text-left shadow-lg shadow-indigo-950/50 active:scale-[0.98] transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-200">Блок 1</span>
+            <span class="text-lg">📘</span>
+          </div>
+          <div class="text-xl font-extrabold text-white">Часть 1 (1–100)</div>
+          <div class="text-xs text-indigo-100/80 mt-1">100 вопросов • Перемешаны</div>
+        </button>
+
+        <button onclick="startMode('part2')" class="group p-5 rounded-2xl bg-gradient-to-br from-teal-600/90 to-emerald-700/90 hover:from-teal-500 hover:to-emerald-600 border border-teal-300/30 text-left shadow-lg shadow-teal-950/50 active:scale-[0.98] transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-200">Блок 2</span>
+            <span class="text-lg">📗</span>
+          </div>
+          <div class="text-xl font-extrabold text-white">Часть 2 (101–200)</div>
+          <div class="text-xs text-teal-100/80 mt-1">100 вопросов • Перемешаны</div>
+        </button>
+
+        <button onclick="startMode('part3')" class="group p-5 rounded-2xl bg-gradient-to-br from-amber-600/90 to-orange-700/90 hover:from-amber-500 hover:to-orange-600 border border-amber-300/30 text-left shadow-lg shadow-amber-950/50 active:scale-[0.98] transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-200">Блок 3</span>
+            <span class="text-lg">📙</span>
+          </div>
+          <div class="text-xl font-extrabold text-white">Часть 3 (201–300)</div>
+          <div class="text-xs text-amber-100/80 mt-1">100 вопросов • Перемешаны</div>
+        </button>
+
+        <button onclick="startMode('all')" class="group p-5 rounded-2xl bg-gradient-to-br from-fuchsia-600/90 to-pink-700/90 hover:from-fuchsia-500 hover:to-pink-600 border border-fuchsia-300/30 text-left shadow-lg shadow-fuchsia-950/50 active:scale-[0.98] transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-fuchsia-200">Полный экзамен</span>
+            <span class="text-lg">🔥</span>
+          </div>
+          <div class="text-xl font-extrabold text-white">Все 300 вопросов</div>
+          <div class="text-xs text-fuchsia-100/80 mt-1">300 вопросов • Все сразу</div>
+        </button>
+      </div>
+
+      <div class="text-center text-xs text-slate-400 pt-2">
+        Вопросы и варианты ответов перемешиваются при каждом запуске.
+      </div>
+    </section>
+
+    <!-- ==================== QUIZ SCREEN ==================== -->
+    <section id="quiz-screen" class="hidden pt-16 pb-28 space-y-4">
+      <!-- Question Card -->
+      <div id="question-card" class="rounded-2xl bg-slate-900/80 border border-white/15 p-5 sm:p-6 shadow-xl backdrop-blur-sm animate-pop">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="q-id-badge" class="inline-flex items-center px-2.5 py-1 rounded-md bg-white/10 text-slate-300 text-xs font-bold tracking-wide">#1</span>
+          <span id="q-mode-label" class="text-xs text-indigo-300 font-medium">Часть 1</span>
+        </div>
+        <h2 id="q-text" class="text-base sm:text-xl font-bold text-white leading-snug">
+          Loading question...
+        </h2>
+      </div>
+
+      <!-- Options Container -->
+      <div id="options-container" class="flex flex-col gap-3">
+        <!-- Buttons injected dynamically -->
+      </div>
+
+      <!-- Feedback Banner -->
+      <div id="feedback-banner" class="hidden rounded-xl p-3.5 text-sm font-semibold text-center animate-pop"></div>
+
+      <!-- Fixed Bottom Navigation Buttons -->
+      <div id="next-wrap" class="hidden fixed bottom-0 left-0 right-0 z-40 p-4 bg-gradient-to-t from-slate-950 via-slate-950/95 to-transparent">
+        <div class="max-w-2xl mx-auto flex gap-3">
+          <button id="prev-btn" onclick="prevQuestion()" class="px-5 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed border border-slate-600 text-slate-100 font-bold text-base shadow-lg active:scale-[0.98] transition shrink-0">
+            ← Назад
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="flex-1 py-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 hover:from-indigo-400 hover:to-fuchsia-400 text-white font-extrabold text-base sm:text-lg shadow-xl shadow-indigo-950/60 active:scale-[0.98] transition">
+            Далее →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RESULTS SCREEN ==================== -->
+    <section id="results-screen" class="hidden animate-pop space-y-5 py-6">
+      <div class="rounded-3xl bg-slate-900/85 border border-white/15 p-6 sm:p-8 text-center shadow-2xl space-y-4">
+        <div id="res-emoji" class="text-5xl sm:text-6xl">🎉</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Тест завершён!</h2>
+        <p id="res-subtitle" class="text-slate-300 text-sm sm:text-base">Отличная работа!</p>
+
+        <div class="grid grid-cols-3 gap-2.5 pt-2">
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+            <div class="text-xs text-slate-400 font-medium">Результат</div>
+            <div id="res-score" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">0/0</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+            <div class="text-xs text-slate-400 font-medium">Точность</div>
+            <div id="res-percent" class="text-xl sm:text-2xl font-extrabold text-indigo-300 mt-1">0%</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3">
+            <div class="text-xs text-slate-400 font-medium">Лучший стрик</div>
+            <div id="res-streak" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-1">🔥 0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-3 pt-4">
+          <button id="retry-wrong-btn" onclick="startWrongOnly()" class="hidden w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-bold text-base shadow-lg active:scale-[0.98] transition">
+            Работа над ошибками (0)
+          </button>
+          <button onclick="restartCurrentMode()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-base shadow-lg active:scale-[0.98] transition">
+            Пройти заново
+          </button>
+          <button onclick="goHome()" class="w-full py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-slate-200 font-semibold text-base active:scale-[0.98] transition">
+            На главную
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Complete bank of all 300 questions from the PDF.
+    // Format: [id, question, optionA(correct), optionB, optionC, optionD, optionE]
+    const RAW_QUESTIONS = [
+      [1, 'In foreign language education, which description best defines "Methodology"?', 'The study of principles and procedures for teaching languages', 'A specific classroom procedure used to achieve a goal', 'The ability to use language appropriately and effectively', 'The ability to communicate appropriately across cultural contexts', "The capacity to take responsibility for one's own learning"],
+      [2, 'Which statement most accurately characterises the teaching concept "Approach"?', 'A set of beliefs about how languages are learned', 'An outline of content and sequence within a course', 'Knowledge of the grammatical system of a language', "The capacity to take responsibility for one's own learning", 'The study of principles and procedures for teaching languages'],
+      [3, 'A teacher is planning work involving "Method". Which description correctly captures this concept?', 'An organized plan for teaching based on an approach', 'The broader educational plan including aims and learning experiences', 'The ability to communicate appropriately across cultural contexts', 'The study of principles and procedures for teaching languages', 'A set of beliefs about how languages are learned'],
+      [4, 'In foreign language education, which description best defines "Technique"?', 'A specific classroom procedure used to achieve a goal', 'The ability to use language appropriately and effectively', "The capacity to take responsibility for one's own learning", 'A set of beliefs about how languages are learned', 'An organized plan for teaching based on an approach'],
+      [5, 'Which statement most accurately characterises the teaching concept "Syllabus"?', 'An outline of content and sequence within a course', 'Knowledge of the grammatical system of a language', 'The study of principles and procedures for teaching languages', 'An organized plan for teaching based on an approach', 'A specific classroom procedure used to achieve a goal'],
+      [6, 'Complete the statement: ___ refers to the broader educational plan including aims and learning experiences.', 'Curriculum', 'Technique', 'Syllabus', 'Methodology', 'Approach'],
+      [7, 'In foreign language education, which description best defines "Communicative competence"?', 'The ability to use language appropriately and effectively', "The capacity to take responsibility for one's own learning", 'An organized plan for teaching based on an approach', 'An outline of content and sequence within a course', 'The broader educational plan including aims and learning experiences'],
+      [8, 'Which statement most accurately characterises the teaching concept "Linguistic competence"?', 'Knowledge of the grammatical system of a language', 'The study of principles and procedures for teaching languages', 'A specific classroom procedure used to achieve a goal', 'The broader educational plan including aims and learning experiences', 'The ability to use language appropriately and effectively'],
+      [9, 'Which methodological term matches this description: the ability to communicate appropriately across cultural contexts?', 'Intercultural competence', 'Learner autonomy', 'Methodology', 'Syllabus', 'Approach'],
+      [10, 'In foreign language education, which description best defines "Learner autonomy"?', "The capacity to take responsibility for one's own learning", 'An organized plan for teaching based on an approach', 'The broader educational plan including aims and learning experiences', 'Knowledge of the grammatical system of a language', 'The ability to communicate appropriately across cultural contexts'],
+      [11, 'In foreign language education, which description best defines "Facilitator"?', 'A teacher who creates conditions for active learner participation', 'A teacher who demonstrates a target language performance', 'Instruction dominated by teacher explanations and direction', 'Study completed with limited immediate teacher direction', "Systematic consideration of one's teaching decisions and their effects"],
+      [12, 'Complete the statement: ___ refers to a teacher who provides explicit explanations and guidance.', 'Instructor', 'Reflective teaching', 'Facilitator', 'Peer support', 'Teacher-centered instruction'],
+      [13, 'Which explanation best describes monitor in foreign language education?', 'A teacher who observes learners while they work', "Instruction organized around learners' active participation", 'Study completed with limited immediate teacher direction', 'A teacher who creates conditions for active learner participation', 'A teacher who provides explicit explanations and guidance'],
+      [14, 'In foreign language education, which description best defines "Model"?', 'A teacher who demonstrates a target language performance', 'Instruction dominated by teacher explanations and direction', "Systematic consideration of one's teaching decisions and their effects", 'A teacher who provides explicit explanations and guidance', 'A teacher who observes learners while they work'],
+      [15, 'Which methodological term matches this description: temporary support that is gradually removed as competence grows?', 'Scaffolding', 'Reflective teaching', 'Teacher-centred instruction', 'Peer support', 'Model'],
+      [16, 'Complete the definition of student-centred learning: It involves', "Instruction organized around learners' active participation", 'Study completed with limited immediate teacher direction', 'A teacher who provides explicit explanations and guidance', 'A teacher who demonstrates a target language performance', 'Temporary support that is gradually removed as competence grows'],
+      [17, 'In foreign language education, which description best defines "Teacher-centred instruction"?', 'Instruction dominated by teacher explanations and direction', "Systematic consideration of one's teaching decisions and their effects", 'A teacher who observes learners while they work', 'Temporary support that is gradually removed as competence grows', "Instruction organized around learners' active participation"],
+      [18, 'Complete the statement: ___ refers to assistance learners give one another.', 'Peer support', 'Monitor', 'Student-centred learning', 'Independent learning', 'Instructor'],
+      [19, 'A teacher is planning work involving "Independent learning". Which description correctly captures this concept?', 'Study completed with limited immediate teacher direction', 'A teacher who provides explicit explanations and guidance', 'Temporary support that is gradually removed as competence grows', 'Instruction dominated by teacher explanations and direction', 'Assistance learners give one another'],
+      [20, 'In foreign language education, which description best defines "Reflective teaching"?', "Systematic consideration of one's teaching decisions and their effects", 'A teacher who observes learners while they work', "Instruction organized around learners' active participation", 'Assistance learners give one another', 'Study completed with limited immediate teacher direction'],
+      [21, 'In foreign language education, which description best defines "Lingua franca"?', 'A shared language used by speakers with different first languages', 'Distinct established varieties of English across communities', 'Adjusting speech to facilitate communication with an interlocutor', 'Exchange of information across national or linguistic boundaries', 'Communication resembling meaningful language use outside exercises'],
+      [22, 'Which statement most accurately characterises the teaching concept "Intelligibility"?', 'The degree to which a message can be understood', 'Choosing language suited to the social situation', 'Recognizing and respecting differences in cultural practices', 'Communication resembling meaningful language use outside exercises', 'A shared language used by speakers with different first languages'],
+      [23, 'A teacher is planning work involving "Accent variation". Which description correctly captures this concept?', 'Differences in pronunciation among speakers or communities', 'Alternating between languages or varieties within interaction', 'Exchange of information across national or linguistic boundaries', 'A shared language used by speakers with different first languages', 'The degree to which a message can be understood'],
+      [24, 'Communicative Language Teaching is based on:', 'communicative competence', 'grammar competence', 'vocabulary competence', 'educative competence', 'mental skills'],
+      [25, 'Which statement most accurately characterises the teaching concept "Pragmatic appropriateness"?', 'Choosing language suited to the social situation', 'Recognizing and respecting differences in cultural practices', 'A shared language used by speakers with different first languages', 'Differences in pronunciation among speakers or communities', 'Distinct established varieties of English across communities'],
+      [26, 'A teacher is planning work involving "Code-switching". Which description correctly captures this concept?', 'Alternating between languages or varieties within interaction', 'Exchange of information across national or linguistic boundaries', 'The degree to which a message can be understood', 'Distinct established varieties of English across communities', 'Choosing language suited to the social situation'],
+      [27, 'Which methodological term matches this description: adjusting speech to facilitate communication with an interlocutor?', 'Accommodation', 'Cultural sensitivity', 'International communication', 'Lingua franca', 'Code-switching'],
+      [28, 'Which statement most accurately characterises the teaching concept "Cultural sensitivity"?', 'Recognizing and respecting differences in cultural practices', 'A shared language used by speakers with different first languages', 'Distinct established varieties of English across communities', 'Alternating between languages or varieties within interaction', 'Adjusting speech to facilitate communication with an interlocutor'],
+      [29, 'A teacher is planning work involving "International communication". Which description correctly captures this concept?', 'Exchange of information across national or linguistic boundaries', 'The degree to which a message can be understood', 'Choosing language suited to the social situation', 'Adjusting speech to facilitate communication with an interlocutor', 'Recognizing and respecting differences in cultural practices'],
+      [30, 'Complete the statement: ___ refers to communication resembling meaningful language use outside exercises.', 'Authentic interaction', 'Lingua franca', 'World Englishes', 'Pragmatic appropriateness', 'Intelligibility'],
+      [31, 'In foreign language education, which description best defines "Behaviourism"?', 'A view emphasizing habit formation through stimulus and response', 'The proposal that comprehensible input slightly beyond current ability promotes acquisition', 'A view emphasizing social mediation in cognitive development', "A learner's developing linguistic system", "Persistent non-target-like features in a learner's language"],
+      [32, 'Which statement most accurately characterises the teaching concept "Innatism"?', 'A view emphasizing an inborn capacity for language acquisition', 'The proposal that conscious attention to language features contributes to learning', 'The gap between independent performance and performance with support', "Persistent non-target-like features in a learner's language", 'A view emphasizing habit formation through stimulus and response'],
+      [33, 'Which methodological term matches this description: the proposal that conversational interaction can support acquisition?', 'Interaction hypothesis', 'Input hypothesis', 'Noticing hypothesis', 'Zone of proximal development', 'Sociocultural theory'],
+      [34, 'Complete the definition of input hypothesis: It involves', 'The proposal that comprehensible input slightly beyond current ability promotes acquisition', 'A view emphasizing social mediation in cognitive development', "Persistent non-target-like features in a learner's language", 'A view emphasizing an inborn capacity for language acquisition', 'The proposal that conversational interaction can support acquisition'],
+      [35, 'Which statement most accurately characterises the teaching concept "Noticing hypothesis"?', 'The proposal that conscious attention to language features contributes to learning', 'The gap between independent performance and performance with support', 'A view emphasizing habit formation through stimulus and response', 'The proposal that conversational interaction can support acquisition', 'The proposal that comprehensible input slightly beyond current ability promotes acquisition'],
+      [36, 'A teacher is planning work involving "Output hypothesis". Which description correctly captures this concept?', 'The proposal that producing language can stimulate learning', "A learner's developing linguistic system", 'A view emphasizing an inborn capacity for language acquisition', 'The proposal that comprehensible input slightly beyond current ability promotes acquisition', 'The proposal that conscious attention to language features contributes to learning'],
+      [37, 'Which explanation best describes sociocultural theory in foreign language education?', 'A view emphasizing social mediation in cognitive development', "Persistent non-target-like features in a learner's language", 'The proposal that conversational interaction can support acquisition', 'The proposal that conscious attention to language features contributes to learning', 'The proposal that producing language can stimulate learning'],
+      [38, 'Which statement most accurately characterises the teaching concept "Zone of proximal development"?', 'The gap between independent performance and performance with support', 'A view emphasizing habit formation through stimulus and response', 'The proposal that comprehensible input slightly beyond current ability promotes acquisition', 'The proposal that producing language can stimulate learning', 'A view emphasizing social mediation in cognitive development'],
+      [39, 'What is the main purpose of formative assessment in foreign language education?', "To identify learners' progress and improve ongoing instruction", 'To assign final course grades', 'To compare learners with national averages', 'To select students for admission', "To determine teachers' salaries"],
+      [40, 'In foreign language education, which description best defines "Fossilization of mistakes"?', "The long-term stabilization of incorrect language forms in a learner's speech or writing despite further instruction and practice", 'The temporary occurrence of errors while a learner is practising a newly introduced language structure', "The deliberate use of incorrect forms to compare the learner's first and target languages", 'The immediate correction of mistakes by the teacher during a classroom activity', 'The loss of previously learned vocabulary caused by a short break in language study'],
+      [41, 'In foreign language education, which description best defines "Intrinsic motivation"?', 'Engagement driven by interest or enjoyment of the activity', "The purpose directing a learner's effort", 'A feeling of acceptance within the learning community', 'Continued attention and participation over time', 'A focus on developing competence rather than outperforming others'],
+      [42, 'Complete the statement: ___ refers to engagement driven by external outcomes or rewards.', 'Extrinsic motivation', 'Anxiety reduction', 'Intrinsic motivation', 'Sustained engagement', 'Mastery orientation'],
+      [43, 'Which explanation describes self-efficacy in foreign language education?', "Belief in one's ability to succeed at a particular task", 'An opportunity for learners to select among meaningful options', 'Continued attention and participation over time', 'Engagement driven by interest or enjoyment of the activity', 'Engagement driven by external outcomes or rewards'],
+      [44, 'In foreign language education, which description best defines "Goal orientation"?', "The purpose directing a learner's effort", 'A feeling of acceptance within the learning community', 'A focus on developing competence rather than outperforming others', 'Engagement driven by external outcomes or rewards', "Belief in one's ability to succeed at a particular task"],
+      [45, 'Which methodological term matches this description: a perceived connection between learning and personal goals?', 'Relevance', 'Goal orientation', 'Extrinsic motivation', 'Self-efficacy', 'Sustained engagement'],
+      [46, 'Complete the definition of choice in the context of education: It involves', 'An opportunity for learners to select among meaningful options', 'Continued attention and participation over time', 'Engagement driven by external outcomes or rewards', "The purpose directing a learner's effort", 'A perceived connection between learning and personal goals'],
+      [47, 'In foreign language education, which description best defines "Belonging"?', 'A feeling of acceptance within the learning community', 'A focus on developing competence rather than outperforming others', "Belief in one's ability to succeed at a particular task", 'A perceived connection between learning and personal goals', 'An opportunity for learners to select among meaningful options'],
+      [48, 'Which statement most accurately characterises the teaching concept "Anxiety reduction"?', 'Creating a supportive environment where students feel safe making mistakes', 'Encouraging learning through personal interest and enjoyment', "Setting clear goals to guide students' learning efforts", 'Allowing students to make choices about their learning', 'Promoting a sense of belonging and positive peer relationships'],
+      [49, 'A teacher is planning work involving "Sustained engagement". Which description correctly captures this concept?', 'Continued attention and participation over time', 'Engagement driven by external outcomes or rewards', 'A perceived connection between learning and personal goals', 'A feeling of acceptance within the learning community', 'Steps that make participation feel less threatening'],
+      [50, 'In foreign language education, which description best defines "Mastery orientation"?', 'A focus on developing competence rather than outperforming others', "Belief in one's ability to succeed at a particular task", 'An opportunity for learners to select among meaningful options', 'Steps that make participation feel less threatening', 'Continued attention and participation over time'],
+      [51, 'In foreign language education, which description defines "Learning management system"?', 'A platform for distributing resources and organizing online coursework', 'A searchable collection of authentic language samples', 'Participation that does not require simultaneous attendance', 'Instruction combining face-to-face and online elements', 'A tool that helps users with differing access needs participate'],
+      [52, 'Which statement most accurately characterises the teaching concept "Interactive whiteboard"?', 'A display allowing direct manipulation of digital lesson content', 'A display of a word in multiple surrounding contexts', 'Participation occurring at the same time', 'A tool that helps users with differing access needs participate', 'A platform for distributing resources and organizing online coursework'],
+      [53, 'A teacher is planning work involving "Digital flashcards". Which description correctly captures this concept?', 'Electronic prompts used to practise recall', 'Information presented through combinations of text sound and image', 'Instruction combining face-to-face and online elements', 'A platform for distributing resources and organizing online coursework', 'A display allowing direct manipulation of digital lesson content'],
+      [54, 'Complete the statement: ___ refers to a searchable collection of authentic language samples.', 'Corpus', 'Multimedia input', 'Concordance', 'Interactive whiteboard', 'Accessibility feature'],
+      [55, 'Which statement most accurately characterises the teaching concept "Concordance"?', 'A display of a word in multiple surrounding contexts', 'Participation occurring at the same time', 'A platform for distributing resources and organizing online coursework', 'Electronic prompts used to practise recall', 'A searchable collection of authentic language samples'],
+      [56, 'A teacher is planning work involving "Multimedia input". Which description correctly captures this concept?', 'Information presented through combinations of text sound and image', 'Instruction combining face-to-face and online elements', 'A display allowing direct manipulation of digital lesson content', 'A searchable collection of authentic language samples', 'A display of a word in multiple surrounding contexts'],
+      [57, 'Which methodological term matches this description: participation that does not require simultaneous attendance?', 'Asynchronous learning', 'Blended learning', 'Accessibility feature', 'Concordance', 'Digital flashcards'],
+      [58, 'Which statement most accurately characterises the teaching concept "Synchronous learning"?', 'Participation occurring at the same time', 'A platform for distributing resources and organizing online coursework', 'A searchable collection of authentic language samples', 'Information presented through combinations of text sound and image', 'Participation that does not require simultaneous attendance'],
+      [59, 'A teacher is planning work involving "Blended learning". Which description correctly captures this concept?', 'Instruction combining face-to-face and online elements', 'A display allowing direct manipulation of digital lesson content', 'A display of a word in multiple surrounding contexts', 'Participation that does not require simultaneous attendance', 'Participation occurring at the same time'],
+      [60, 'In foreign language education, which description defines "Accessibility feature"?', 'A tool that helps users with differing access needs participate', 'Electronic prompts used to practise recall', 'Information presented through combinations of text sound and image', 'Participation occurring at the same time', 'Instruction combining face-to-face and online elements'],
+      [61, 'In foreign language education, which description defines "Warm-up"?', 'A brief activity that activates attention and prior knowledge', 'A statement of what learners should be able to do', 'A final stage consolidating the main learning points', 'A concise review of material already covered', 'A clear explanation of what learners should do after class'],
+      [62, 'Which statement most accurately characterises the teaching concept "Hook"?', 'An opening stimulus designed to arouse curiosity', 'Prompting learners to recall relevant existing knowledge', 'A brief response completed at the end of a lesson', 'A clear explanation of what learners should do after class', 'A brief activity that activates attention and prior knowledge'],
+      [63, 'A teacher is planning work involving "Lead-in". Which description correctly captures this concept?', 'An introductory activity connecting learners to the lesson topic', 'A planned link between consecutive lesson stages', 'A concise review of material already covered', 'A brief activity that activates attention and prior knowledge', 'An opening stimulus designed to arouse curiosity'],
+      [64, 'In foreign language education, which description best defines "Learning objective"?', 'A statement of what learners should be able to do', 'A final stage consolidating the main learning points', 'A clear explanation of what learners should do after class', 'An opening stimulus designed to arouse curiosity', 'An introductory activity connecting learners to the lesson topic'],
+      [65, 'Which statement most accurately characterises the teaching concept "Prior knowledge activation"?', 'Prompting learners to recall relevant existing knowledge', 'A brief response completed at the end of a lesson', 'A brief activity that activates attention and prior knowledge', 'An introductory activity connecting learners to the lesson topic', 'A statement of what learners should be able to do'],
+      [66, 'A teacher is planning work involving "Transition". Which description correctly captures this concept?', 'A planned link between consecutive lesson stages', 'A concise review of material already covered', 'An opening stimulus designed to arouse curiosity', 'A statement of what learners should be able to do', 'Prompting learners to recall relevant existing knowledge'],
+      [67, 'In foreign language education, which description best defines "Closure"?', 'A final stage consolidating the main learning points', 'A clear explanation of what learners should do after class', 'An introductory activity connecting learners to the lesson topic', 'Prompting learners to recall relevant existing knowledge', 'A planned link between consecutive lesson stages'],
+      [68, 'Which statement most accurately characterises the teaching concept "Exit ticket"?', 'A brief response completed at the end of a lesson', 'A brief activity that activates attention and prior knowledge', 'A statement of what learners should be able to do', 'A planned link between consecutive lesson stages', 'A final stage consolidating the main learning points'],
+      [69, 'A teacher is planning work involving "Recap". Which description correctly captures this concept?', 'A concise review of material already covered', 'An opening stimulus designed to arouse curiosity', 'Prompting learners to recall relevant existing knowledge', 'A final stage consolidating the main learning points', 'A brief response completed at the end of a lesson'],
+      [70, 'In foreign language education, which description best defines "Homework briefing"?', 'A clear explanation of what learners should do after class', 'An introductory activity connecting learners to the lesson topic', 'A planned link between consecutive lesson stages', 'A brief response completed at the end of a lesson', 'A concise review of material already covered'],
+      [71, 'In foreign language education, which description best defines "Coursebook"?', 'A published resource organizing lessons and language content', 'A resource added beyond the core course materials', 'A book written or adapted with controlled language difficulty', 'Modifying an existing resource for classroom use', "Adjusting materials to learners' cultural or educational context"],
+      [72, 'Which statement most accurately characterises the teaching concept "Workbook"?', 'A resource primarily providing additional practice activities', 'A text originally created for a real-world communicative purpose', 'Choosing resources to match learning goals and learners', "Adjusting materials to learners' cultural or educational context", 'A published resource organizing lessons and language content'],
+      [73, "A teacher is planning work involving \"Teacher's guide\". Which description correctly captures this concept?", 'A resource containing teaching notes and lesson suggestions', 'A text modified to suit a particular learner group', 'Modifying an existing resource for classroom use', 'A published resource organizing lessons and language content', 'A resource primarily providing additional practice activities'],
+      [74, 'In foreign language education, which description best defines "Supplementary material"?', 'A resource added beyond the core course materials', 'A book written or adapted with controlled language difficulty', "Adjusting materials to learners' cultural or educational context", 'A resource primarily providing additional practice activities', 'A resource containing teaching notes and lesson suggestions'],
+      [75, 'Which methodological term matches this description: a text originally created for a real-world communicative purpose?', 'Authentic text', 'Material adaptation', 'Supplementary material', 'Workbook', 'Adapted text'],
+      [76, 'Complete the definition of adapted text: It involves', 'A text modified to suit a particular learner group', 'Modifying an existing resource for classroom use', 'A resource primarily providing additional practice activities', 'A resource added beyond the core course materials', 'A text originally created for a real-world communicative purpose'],
+      [77, 'In foreign language education, which description best defines "Graded reader"?', 'A book written or adapted with controlled language difficulty', "Adjusting materials to learners' cultural or educational context", 'A resource containing teaching notes and lesson suggestions', 'A text originally created for a real-world communicative purpose', 'A text modified to suit a particular learner group'],
+      [78, 'Complete the statement: ___ refers to choosing resources to match learning goals and learners.', 'Material selection', 'Workbook', 'Supplementary material', 'Adapted text', 'Material adaptation'],
+      [79, 'A teacher is planning work involving "Material adaptation". Which description correctly captures this concept?', 'Modifying an existing resource for classroom use', 'A resource primarily providing additional practice activities', 'A text originally created for a real-world communicative purpose', 'A book written or adapted with controlled language difficulty', 'Choosing resources to match learning goals and learners'],
+      [80, 'In foreign language education, which description best defines "Localisation"?', "Adjusting materials to learners' cultural or educational context", 'A resource containing teaching notes and lesson suggestions', 'A text modified to suit a particular learner group', 'Choosing resources to match learning goals and learners', 'Modifying an existing resource for classroom use'],
+      [81, 'In foreign language education, which description best defines "Classroom routine"?', 'A predictable sequence of actions used regularly', 'Using teacher presence near learners to discourage disruption', 'Designing lessons and routines to reduce disruption', 'A direction specifying what learners should do and how', 'Guiding a learner back to the task without humiliation'],
+      [82, 'Which statement most accurately characterises the teaching concept "Behaviour expectation"?', 'An explicitly communicated norm for classroom conduct', 'A gesture or signal used to direct attention without speaking', 'A discussion aimed at repairing harm and relationships', 'Guiding a learner back to the task without humiliation', 'A predictable sequence of actions used regularly'],
+      [83, 'In a methodology seminar, students discuss positive reinforcement. Which statement is correct?', 'Encouragement following a desired classroom behaviour', 'Handling similar classroom situations in a predictable manner', 'A direction specifying what learners should do and how', 'A predictable sequence of actions used regularly', 'An explicitly communicated norm for classroom conduct'],
+      [84, 'In foreign language education, which description best defines "Proximity control"?', 'Using teacher presence near learners to discourage disruption', 'Designing lessons and routines to reduce disruption', 'Guiding a learner back to the task without humiliation', 'An explicitly communicated norm for classroom conduct', 'Encouragement following a desired classroom behaviour'],
+      [85, 'Which statement most accurately characterises the teaching concept "Nonverbal cue"?', 'A gesture or signal used to direct attention without speaking', 'A discussion aimed at repairing harm and relationships', 'A predictable sequence of actions used regularly', 'Encouragement following a desired classroom behaviour', 'Using teacher presence near learners to discourage disruption'],
+      [86, 'Which assessment is typically conducted at the end of a course?', 'Summative assessment', 'Diagnostic assessment', 'Formative assessment', 'Peer assessment', 'Self-assessment'],
+      [87, 'In foreign language education, which description best defines "Preventive management"?', 'Designing lessons and routines to reduce disruption', 'Guiding a learner back to the task without humiliation', 'Encouragement following a desired classroom behaviour', 'A gesture or signal used to direct attention without speaking', 'Handling similar classroom situations in a predictable manner'],
+      [88, 'A student has offended a classmate during a lesson. What is the most effective way to restore positive relationships?', 'Encouraging both students to discuss the problem and find a solution.', 'Establishing a daily classroom routine to maintain discipline.', 'Standing near the students to prevent further disruption.', 'Applying the same disciplinary measures to both students.', 'Changing classroom activities to avoid similar situations.'],
+      [89, 'In a methodology seminar, students discuss clear instruction. Which statement is correct?', 'A direction specifying what learners should do and how', 'An explicitly communicated norm for classroom conduct', 'A gesture or signal used to direct attention without speaking', 'Designing lessons and routines to reduce disruption', 'A discussion aimed at repairing harm and relationships'],
+      [90, 'What should a teacher do when students lose concentration during a lesson?', "Use an engaging activity to regain students' attention.", 'Continue explaining the material without changing the approach.', "Assign additional homework to improve students' discipline.", 'Ignore the situation and allow students to work independently.', 'Stop the lesson and ask students to remain silent.'],
+      [91, 'In foreign language education, which description defines "Lesson aim"?', 'The broad intended purpose of a lesson', 'A problem learners may encounter during a task', 'The planned arrangement of who communicates with whom', 'Managing the rate at which lesson activities unfold', 'A record of observations to inform later teaching'],
+      [92, 'Which statement most accurately characterises the teaching concept "Stage objective"?', 'The specific purpose of one lesson phase', 'An alternative procedure prepared for unexpected conditions', 'Ordering tasks to support progression in learning', 'A record of observations to inform later teaching', 'The broad intended purpose of a lesson'],
+      [93, 'Which methodological term matches this description: the planned allocation of minutes to activities?', 'Timing', 'Materials list', 'Reflection note', 'Interaction pattern', 'Lesson aim'],
+      [94, 'In foreign language education, which description defines "Anticipated difficulty"?', 'A problem learners may encounter during a task', 'The planned arrangement of who communicates with whom', 'A record of observations to inform later teaching', 'The specific purpose of one lesson phase', 'The planned allocation of minutes to activities'],
+      [95, 'What is the primary purpose of diagnostic assessment?', "To identify learners' strengths, weaknesses, and learning needs", 'To award a final qualification', 'To compare different textbooks', 'To evaluate school facilities', 'To measure teacher attendance'],
+      [96, 'Complete the statement: ___ refers to a record of resources required for a lesson.', 'Materials list', 'Lesson aim', 'Sequencing', 'Anticipated difficulty', 'Reflection note'],
+      [97, 'What does the term "interaction pattern" refer to in a foreign language classroom?', 'The way communication is organised between teachers and students.', 'The process of recording observations about classroom activities.', 'The amount of time allocated to different lesson activities.', 'The use of alternative teaching strategies in unexpected situations.', 'The selection of teaching materials and classroom resources.'],
+      [98, 'Which statement most accurately characterises the teaching concept "Sequencing"?', 'Ordering tasks to support progression in learning', 'The broad intended purpose of a lesson', 'A problem learners may encounter during a task', 'A record of resources required for a lesson', 'The planned arrangement of who communicates with whom'],
+      [99, 'Which methodological term matches this description: managing the rate at which lesson activities unfold?', 'Pacing', 'Materials list', 'Anticipated difficulty', 'Timing', 'Contingency plan'],
+      [100, 'In foreign language education, which description best defines "Reflection note"?', 'A record of observations to inform later teaching', 'The planned allocation of minutes to activities', 'A record of resources required for a lesson', 'Ordering tasks to support progression in learning', 'Managing the rate at which lesson activities unfold'],
+      [101, 'In foreign language education, which description defines "Whole-class instruction"?', 'Teacher-led work involving the entire class', 'A learner completing a task independently', 'Individual reflection followed by partner discussion and sharing', 'A pause after a question to allow learners to formulate answers', 'Distributing opportunities to contribute across learners'],
+      [102, 'Which statement most accurately characterises the teaching concept "Pair work"?', 'Two learners collaborating on a task', 'A task in which participants possess different needed information', 'Managing the order in which participants speak', 'Distributing opportunities to contribute across learners', 'Teacher-led work involving the entire class'],
+      [103, 'A teacher is planning work involving "Small-group work". Which description correctly captures this concept?', 'Several learners working together on a shared task', 'A task in which each participant contributes a different part', 'A pause after a question to allow learners to formulate answers', 'Teacher-led work involving the entire class', 'Two learners collaborating on a task'],
+      [104, 'In foreign language education, which description best defines "Individual work"?', 'A learner completing a task independently', 'Individual reflection followed by partner discussion and sharing', 'Distributing opportunities to contribute across learners', 'Two learners collaborating on a task', 'Several learners working together on a shared task'],
+      [105, 'Which statement most accurately characterises the teaching concept "Information gap"?', 'A task in which participants possess different needed information', 'Managing the order in which participants speak', 'Teacher-led work involving the entire class', 'Several learners working together on a shared task', 'A learner completing a task independently'],
+      [106, 'A teacher is planning work involving "Jigsaw activity". Which description correctly captures this concept?', 'A task in which each participant contributes a different part', 'A pause after a question to allow learners to formulate answers', 'Two learners collaborating on a task', 'A learner completing a task independently', 'A task in which participants possess different needed information'],
+      [107, 'In foreign language education, which description best defines "Think-pair-share"?', 'Individual reflection followed by partner discussion and sharing', 'Distributing opportunities to contribute across learners', 'Several learners working together on a shared task', 'A task in which participants possess different needed information', 'A task in which each participant contributes a different part'],
+      [108, 'Complete the statement: ___ refers to managing the order in which participants speak.', 'Turn-taking', 'Whole-class instruction', 'Information gap', 'Individual work', 'Participation balance'],
+      [109, 'A teacher is planning work involving "Wait time". Which description correctly captures this concept?', 'A pause after a question to allow learners to formulate answers', 'Two learners collaborating on a task', 'A task in which participants possess different needed information', 'Individual reflection followed by partner discussion and sharing', 'Managing the order in which participants speak'],
+      [110, 'In foreign language education, which description best defines "Participation balance"?', 'Distributing opportunities to contribute across learners', 'Several learners working together on a shared task', 'A task in which each participant contributes a different part', 'Managing the order in which participants speak', 'A pause after a question to allow learners to formulate answers'],
+      [111, 'Which methodological term matches this description: a coherent spoken or written stretch of language?', 'Text', 'Context', 'Register', 'Coherence', 'Reference'],
+      [112, 'Which statement most accurately characterises the teaching concept "Discourse"?', 'Language use considered in its communicative context', 'A recognizable text type with a social purpose', 'Omission of recoverable words from an utterance', 'The situation and background influencing interpretation', 'A coherent spoken or written stretch of language'],
+      [113, 'Which description correctly captures this concept - "Cohesion"?', 'Linguistic links connecting parts of a text', 'Language choices associated with a situation and audience', 'An expression signaling relationships between ideas', 'A coherent spoken or written stretch of language', 'Language use considered in its communicative context'],
+      [114, 'Which description correctly captures this concept - "Coherence"?', 'The meaningful and logical organization of ideas', 'Use of expressions that point to people things or ideas', 'The situation and background influencing interpretation', 'Language use considered in its communicative context', 'Linguistic links connecting parts of a text'],
+      [115, 'Which statement most accurately characterises the teaching concept "Genre"?', 'A recognizable text type with a social purpose', 'Omission of recoverable words from an utterance', 'A coherent spoken or written stretch of language', 'Linguistic links connecting parts of a text', 'The meaningful and logical organization of ideas'],
+      [116, 'Why are authentic assessment tasks used in foreign language education?', "To evaluate learners' ability to use language in meaningful real-life situations", 'To test only isolated grammatical rules', 'To prevent learners from interacting', 'To reduce assessment to vocabulary memorization', 'To assess handwriting speed exclusively'],
+      [117, 'In foreign language education, which description defines "Reference"?', 'Use of expressions that point to people things or ideas', 'The situation and background influencing interpretation', 'Linguistic links connecting parts of a text', 'A recognizable text type with a social purpose', 'Language choices associated with a situation and audience'],
+      [118, 'What does test validity refer to in foreign language assessment?', 'The extent to which the interpretation and use of test results are supported by factual evidence', 'The consistency of test scores across different occasions', 'The time required to administer and score a test', 'The influence of a test on teaching and learning', 'The ease with which test results can be calculated'],
+      [119, 'In a methodology seminar, students discuss discourse marker. Which statement is correct?', 'An expression signaling relationships between ideas', 'Language use considered in its communicative context', 'A recognizable text type with a social purpose', 'Use of expressions that point to people things or ideas', 'Omission of recoverable words from an utterance'],
+      [120, 'In foreign language education, which description best defines "Context"?', 'The situation and background influencing interpretation', 'Linguistic links connecting parts of a text', 'Language choices associated with a situation and audience', 'Omission of recoverable words from an utterance', 'An expression signaling relationships between ideas'],
+      [121, 'In foreign language education, which description defines "Pre-reading task"?', 'An activity preparing learners to engage with a text', 'Reading quickly to identify overall meaning', 'Rebuilding a text from scrambled or missing parts', 'Interpreting word meaning using surrounding language', 'Examining how language creates meaning across a text'],
+      [122, 'Which statement most accurately characterises the teaching concept "Gist reading"?', 'Reading to understand the main message', 'A conclusion drawn from clues rather than explicit statements', 'Conversation extending ideas raised by a text', 'Examining how language creates meaning across a text', 'An activity preparing learners to engage with a text'],
+      [123, 'Which methodological term matches this description: reading quickly to locate specific information?', 'Scanning', 'Gist reading', 'Vocabulary in context', 'Prediction', 'Inference'],
+      [124, 'Complete the definition of skimming: It involves', 'Reading quickly to identify overall meaning', 'Rebuilding a text from scrambled or missing parts', 'Examining how language creates meaning across a text', 'Reading to understand the main message', 'Reading quickly to locate specific information'],
+      [125, 'Which statement most accurately characterises the teaching concept "Inference"?', 'A conclusion drawn from clues rather than explicit statements', 'Conversation extending ideas raised by a text', 'An activity preparing learners to engage with a text', 'Reading quickly to locate specific information', 'Reading quickly to identify overall meaning'],
+      [126, 'Complete the statement: ___ refers to anticipating content from available clues.', 'Prediction', 'Gist reading', 'Inference', 'Skimming', 'Discourse analysis'],
+      [127, 'In foreign language education, which description best defines "Text reconstruction"?', 'Rebuilding a text from scrambled or missing parts', 'Examining how language creates meaning across a text', 'Reading quickly to locate specific information', 'A conclusion drawn from clues rather than explicit statements', 'Anticipating content from available clues'],
+      [128, 'Which statement most accurately characterises the teaching concept "Post-reading discussion"?', 'Conversation extending ideas raised by a text', 'An activity preparing learners to engage with a text', 'Reading quickly to identify overall meaning', 'Anticipating content from available clues', 'Rebuilding a text from scrambled or missing parts'],
+      [129, 'A teacher is planning work involving "Vocabulary in context". Which description correctly captures this concept?', 'Interpreting word meaning using surrounding language', 'Reading to understand the main message', 'A conclusion drawn from clues rather than explicit statements', 'Rebuilding a text from scrambled or missing parts', 'Conversation extending ideas raised by a text'],
+      [130, 'In foreign language education, which description best defines "Discourse analysis"?', 'Examining how language creates meaning across a text', 'Reading quickly to locate specific information', 'Anticipating content from available clues', 'Conversation extending ideas raised by a text', 'Interpreting word meaning using surrounding language'],
+      [131, 'In foreign language education, which description best defines "Task outcome"?', 'A communicative result learners work toward', 'The stage in which learners complete the communicative challenge', 'Directions explaining procedures and expected actions', 'Similarity between classroom activity and real-world language use', 'Providing suitable versions or supports for different learners'],
+      [132, 'Complete the statement: ___ refers to a sequence of preparation performance and follow-up.', 'Task cycle', 'Task authenticity', 'Task differentiation', 'Post-task phase', 'Pre-task phase'],
+      [133, 'A teacher is planning work involving "Pre-task phase". Which description correctly captures this concept?', 'Preparation that equips learners for the main activity', 'The cognitive and linguistic demands of an activity', 'Similarity between classroom activity and real-world language use', 'A communicative result learners work toward', 'A sequence of preparation performance and follow-up'],
+      [134, 'In foreign language education, which description best defines "Task performance"?', 'The stage in which learners complete the communicative challenge', 'Directions explaining procedures and expected actions', 'Providing suitable versions or supports for different learners', 'A sequence of preparation performance and follow-up', 'Preparation that equips learners for the main activity'],
+      [135, 'Which methodological term matches this description: follow-up work after task completion?', 'Post-task phase', 'Pre-task phase', 'Task outcome', 'Task complexity', 'Task authenticity'],
+      [136, "Which type of assessment compares learners' performance with established learning standards?", 'Criterion-referenced assessment', 'Norm-referenced assessment', 'Placement assessment', 'Ipsative assessment', 'Informal observation'],
+      [137, 'In foreign language education, which description best defines "Task instructions"?', 'Directions explaining procedures and expected actions', 'Providing suitable versions or supports for different learners', 'Preparation that equips learners for the main activity', 'Follow-up work after task completion', 'The cognitive and linguistic demands of an activity'],
+      [138, 'Which statement most accurately characterises the teaching concept "Time limit"?', 'A stated duration available for an activity', 'A communicative result learners work toward', 'The stage in which learners complete the communicative challenge', 'The cognitive and linguistic demands of an activity', 'Directions explaining procedures and expected actions'],
+      [139, 'Which explanation describes task authenticity in foreign language education?', 'Similarity between classroom activity and real-world language use', 'A sequence of preparation performance and follow-up', 'Follow-up work after task completion', 'Directions explaining procedures and expected actions', 'A stated duration available for an activity'],
+      [140, 'In foreign language education, which description best defines "Task differentiation"?', 'Providing suitable versions or supports for different learners', 'Preparation that equips learners for the main activity', 'The cognitive and linguistic demands of an activity', 'A stated duration available for an activity', 'Similarity between classroom activity and real-world language use'],
+      [141, 'Which methodological term matches this description: an activity in which learners act out assigned social roles?', 'Role-play', 'Word association', 'Information race', 'Competitive game', 'Board game'],
+      [142, 'Which statement most accurately characterises the teaching concept "Board game"?', 'A game using a board and rules to structure practice', 'A timed competition to find or exchange information', 'A game in which learners pursue a shared outcome', 'A discussion connecting an activity to its learning purpose', 'An activity in which learners act out assigned social roles'],
+      [143, 'A teacher is planning work involving "Guessing game". Which description correctly captures this concept?', 'An activity based on inferring hidden information', 'A classroom recreation of a realistic situation', 'A game in which participants try to outperform others', 'An activity in which learners act out assigned social roles', 'A game using a board and rules to structure practice'],
+      [144, 'Complete the statement: ___ refers to a game linking words through meaning or related ideas.', 'Word association', 'Game rules', 'Guessing game', 'Role-play', 'Information race'],
+      [145, 'Which statement most accurately characterises the teaching concept "Information race"?', 'A timed competition to find or exchange information', 'A game in which learners pursue a shared outcome', 'An activity in which learners act out assigned social roles', 'An activity based on inferring hidden information', 'A game linking words through meaning or related ideas'],
+      [146, 'A teacher is planning work involving "Simulation". Which description correctly captures this concept?', 'A classroom recreation of a realistic situation', 'A game in which participants try to outperform others', 'A game using a board and rules to structure practice', 'A game linking words through meaning or related ideas', 'A timed competition to find or exchange information'],
+      [147, 'In foreign language education, which description best defines "Game rules"?', 'Instructions defining permitted actions and goals', 'A discussion connecting an activity to its learning purpose', 'An activity based on inferring hidden information', 'A timed competition to find or exchange information', 'A classroom recreation of a realistic situation'],
+      [148, 'Which statement most accurately characterises the teaching concept "Cooperative game"?', 'A game in which learners pursue a shared outcome', 'An activity in which learners act out assigned social roles', 'A game linking words through meaning or related ideas', 'A classroom recreation of a realistic situation', 'Instructions defining permitted actions and goals'],
+      [149, 'A teacher is planning work involving "Competitive game". Which description correctly captures this concept?', 'A game in which participants try to outperform others', 'A game using a board and rules to structure practice', 'A timed competition to find or exchange information', 'Instructions defining permitted actions and goals', 'A game in which learners pursue a shared outcome'],
+      [150, 'What is the main advantage of a language portfolio?', "It demonstrates learners' progress and achievements over time", 'It eliminates the need for teacher feedback', 'It measures only grammatical accuracy', 'It replaces all classroom activities', 'It compares learners with one another'],
+      [151, 'In foreign language education, which description best defines "Receptive vocabulary"?', 'Words a learner recognizes when reading or listening', 'An association or emotional meaning beyond a basic definition', 'Several related meanings of a single word', 'A commonly used multiword sequence', 'How often a word occurs in language use'],
+      [152, 'Which statement most accurately characterises the teaching concept "Productive vocabulary"?', 'Words a learner can use in speaking or writing', 'The central literal meaning of a word', 'Different words sharing a form', 'How often a word occurs in language use', 'Words a learner recognizes when reading or listening'],
+      [153, 'A teacher is planning work involving "Collocation". Which description correctly captures this concept?', 'Words that commonly occur together', 'Words related through derivational morphology', 'A commonly used multiword sequence', 'Words a learner recognizes when reading or listening', 'Words a learner can use in speaking or writing'],
+      [154, 'In foreign language education, which description best defines "Connotation"?', 'An association or emotional meaning beyond a basic definition', 'Several related meanings of a single word', 'How often a word occurs in language use', 'Words a learner can use in speaking or writing', 'Words that commonly occur together'],
+      [155, 'Which statement most accurately characterises the teaching concept "Denotation"?', 'The central literal meaning of a word', 'Different words sharing a form', 'Words a learner recognizes when reading or listening', 'Words that commonly occur together', 'An association or emotional meaning beyond a basic definition'],
+      [156, 'Complete the statement: ___ refers to words related through derivational morphology.', 'Word family', 'Productive vocabulary', 'Denotation', 'Homonymy', 'Polysemy'],
+      [157, 'In foreign language education, which description best defines "Polysemy"?', 'Several related meanings of a single word', 'How often a word occurs in language use', 'Words that commonly occur together', 'The central literal meaning of a word', 'Words related through derivational morphology'],
+      [158, 'Which statement most accurately characterises the teaching concept "Homonymy"?', 'Different words sharing a form', 'Words a learner recognizes when reading or listening', 'An association or emotional meaning beyond a basic definition', 'Words related through derivational morphology', 'Several related meanings of a single word'],
+      [159, 'A teacher is planning work involving "Lexical chunk". Which description correctly captures this concept?', 'A commonly used multiword sequence', 'Words a learner can use in speaking or writing', 'The central literal meaning of a word', 'Several related meanings of a single word', 'Different words sharing a form'],
+      [160, 'In foreign language education, which description best defines "Word frequency"?', 'How often a word occurs in language use', 'Words that commonly occur together', 'Words related through derivational morphology', 'Different words sharing a form', 'A commonly used multiword sequence'],
+      [161, 'In foreign language education, which description best defines "Semantic map"?', 'A diagram linking words by meaning', 'Prompting learners to supply language rather than telling them', "Connecting new language to learners' own lives", 'A personal record of words and useful information', 'Reusing target language across later activities'],
+      [162, 'Complete the statement: ___ refers to a picture or object used to clarify meaning.', 'Visual support', 'Spaced practice', 'Personalisation', 'Elicitation', 'Contextual presentation'],
+      [163, 'A teacher is planning work involving "Contextual presentation". Which description correctly captures this concept?', 'Introducing a word within meaningful language', 'Revisiting learning over distributed time intervals', 'A personal record of words and useful information', 'A diagram linking words by meaning', 'A picture or object used to clarify meaning'],
+      [164, 'In foreign language education, which description best defines "Elicitation"?', 'Prompting learners to supply language rather than telling them', "Connecting new language to learners' own lives", 'Reusing target language across later activities', 'A picture or object used to clarify meaning', 'Introducing a word within meaningful language'],
+      [165, 'Which statement most accurately characterises the teaching concept "Retrieval practice"?', 'Recalling previously learned information from memory', 'A prompt pairing a word with a meaning or example', 'A diagram linking words by meaning', 'Introducing a word within meaningful language', 'Prompting learners to supply language rather than telling them'],
+      [166, 'Complete the definition of spaced practice: It involves', 'Revisiting learning over distributed time intervals', 'A personal record of words and useful information', 'A picture or object used to clarify meaning', 'Prompting learners to supply language rather than telling them', 'Recalling previously learned information from memory'],
+      [167, 'In foreign language education, which description best defines "Personalisation"?', "Connecting new language to learners' own lives", 'Reusing target language across later activities', 'Introducing a word within meaningful language', 'Recalling previously learned information from memory', 'Revisiting learning over distributed time intervals'],
+      [168, 'Which statement most accurately characterises the teaching concept "Word card"?', 'A prompt pairing a word with a meaning or example', 'A diagram linking words by meaning', 'Prompting learners to supply language rather than telling them', 'Revisiting learning over distributed time intervals', "Connecting new language to learners' own lives"],
+      [169, 'A teacher is planning work involving "Vocabulary notebook". Which description correctly captures this concept?', 'A personal record of words and useful information', 'A picture or object used to clarify meaning', 'Recalling previously learned information from memory', "Connecting new language to learners' own lives", 'A prompt pairing a word with a meaning or example'],
+      [170, 'In foreign language education, which description best defines "Recycling"?', 'Reusing target language across later activities', 'Introducing a word within meaningful language', 'Revisiting learning over distributed time intervals', 'A prompt pairing a word with a meaning or example', 'A personal record of words and useful information'],
+      [171, 'Which methodological term matches this description: presenting a rule before learners apply it?', 'Deductive teaching', 'Controlled practice', 'Inductive teaching', 'Automatisation', 'Implicit learning'],
+      [172, 'Which statement most accurately characterises the teaching concept "Inductive teaching"?', 'Guiding learners to infer a rule from examples', 'Directing attention to linguistic form during learning', 'Communication with relatively open language choices', 'Increasing speed and ease of language use through practice', 'Presenting a rule before learners apply it'],
+      [173, 'A teacher is planning work involving "Explicit instruction". Which description correctly captures this concept?', 'Directly explaining a language feature', 'Practice with tightly restricted language choices', 'Understanding how a grammatical form expresses meaning', 'Presenting a rule before learners apply it', 'Guiding learners to infer a rule from examples'],
+      [174, 'Complete the statement: ___ refers to developing knowledge without deliberate rule explanation.', 'Implicit learning', 'Form-focused instruction', 'Guided practice', 'Explicit instruction', 'Automatisation'],
+      [175, 'Which statement most accurately characterises the teaching concept "Form-focused instruction"?', 'Directing attention to linguistic form during learning', 'Communication with relatively open language choices', 'Presenting a rule before learners apply it', 'Directly explaining a language feature', 'Developing knowledge without deliberate rule explanation'],
+      [176, 'What does positive washback refer to in language assessment?', 'The beneficial influence of assessment on teaching and learning', 'The repetition of an assessment after failure', 'The automatic correction of test answers', 'The translation of assessment tasks', 'The reduction of the course duration'],
+      [177, 'In foreign language education, which description best defines "Guided practice"?', 'Practice with support and some freedom of expression', 'Increasing speed and ease of language use through practice', 'Directly explaining a language feature', 'Directing attention to linguistic form during learning', 'Practice with tightly restricted language choices'],
+      [178, 'Complete the definition of free practice: It involves', 'Communication with relatively open language choices', 'Presenting a rule before learners apply it', 'Developing knowledge without deliberate rule explanation', 'Practice with tightly restricted language choices', 'Practice with support and some freedom of expression'],
+      [179, 'A teacher is planning work involving "Form-meaning connection". Which description correctly captures this concept?', 'Understanding how a grammatical form expresses meaning', 'Guiding learners to infer a rule from examples', 'Directing attention to linguistic form during learning', 'Practice with support and some freedom of expression', 'Communication with relatively open language choices'],
+      [180, 'In foreign language education, which description defines "Automatisation"?', 'Increasing speed and ease of language use through practice', 'Directly explaining a language feature', 'Practice with tightly restricted language choices', 'Communication with relatively open language choices', 'Understanding how a grammatical form expresses meaning'],
+      [181, 'In foreign language education, which description defines "Homework"?', 'Learning activity assigned for completion outside class', 'Learner-led investigation of a topic', 'A plan for when independent work will take place', 'Choosing appropriate materials for independent work', 'Regular engagement with learning activities over time'],
+      [182, 'Which statement most accurately characterises the teaching concept "Preparation task"?', 'Work completed before a forthcoming lesson', 'A record of texts read and responses to them', 'A target set and managed by the learner', 'Regular engagement with learning activities over time', 'Learning activity assigned for completion outside class'],
+      [183, 'A teacher is planning work involving "Extension task". Which description correctly captures this concept?', 'Work that develops classroom content further', 'A personal record of learning experiences', 'Choosing appropriate materials for independent work', 'Learning activity assigned for completion outside class', 'Work completed before a forthcoming lesson'],
+      [184, 'In foreign language education, which description best defines "Independent research"?', 'Learner-led investigation of a topic', 'A plan for when independent work will take place', 'Regular engagement with learning activities over time', 'Work completed before a forthcoming lesson', 'Work that develops classroom content further'],
+      [185, 'Which statement most accurately characterises the teaching concept "Reading log"?', 'A record of texts read and responses to them', 'A target set and managed by the learner', 'Learning activity assigned for completion outside class', 'Work that develops classroom content further', 'Learner-led investigation of a topic'],
+      [186, 'A teacher is planning work involving "Learning journal". Which description correctly captures this concept?', 'A personal record of learning experiences', 'Choosing appropriate materials for independent work', 'Work completed before a forthcoming lesson', 'Learner-led investigation of a topic', 'A record of texts read and responses to them'],
+      [187, 'In foreign language education, which description defines "Study schedule"?', 'A plan for when independent work will take place', 'Regular engagement with learning activities over time', 'Work that develops classroom content further', 'A record of texts read and responses to them', 'A personal record of learning experiences'],
+      [188, 'Which statement most accurately characterises the teaching concept "Self-directed goal"?', 'A target set and managed by the learner', 'Learning activity assigned for completion outside class', 'Learner-led investigation of a topic', 'A personal record of learning experiences', 'A plan for when independent work will take place'],
+      [189, 'Which methodological term matches this description: choosing appropriate materials for independent work?', 'Resource selection', 'Reading log', 'Self-directed goal', 'Study schedule', 'Practice consistency'],
+      [190, 'Complete the definition of practice consistency: It involves', 'Regular engagement with learning activities over time', 'Work that develops classroom content further', 'A personal record of learning experiences', 'A target set and managed by the learner', 'Choosing appropriate materials for independent work'],
+      [191, 'In foreign language education, which description defines "Mixed-ability class"?', 'A group with varied proficiency or learning needs', 'An additional demanding activity for learners who are ready', "A learner supporting another learner's progress", 'The rate at which a particular learner progresses', 'Ensuring all learners can engage meaningfully'],
+      [192, 'Complete the statement: ___ refers to changing group membership according to activity needs.', 'Flexible grouping', 'Inclusive participation', 'Open-ended task', 'Support scaffold', 'Individual learning pace'],
+      [193, 'A teacher is planning work involving "Tiered task". Which description correctly captures this concept?', 'Different versions of a task with varying demands', 'An activity allowing responses at different complexity levels', 'The rate at which a particular learner progresses', 'A group with varied proficiency or learning needs', 'Changing group membership according to activity needs'],
+      [194, 'In foreign language education, which description best defines "Optional challenge"?', 'An additional demanding activity for learners who are ready', "A learner supporting another learner's progress", 'Ensuring all learners can engage meaningfully', 'Changing group membership according to activity needs', 'Different versions of a task with varying demands'],
+      [195, 'Which statement most accurately characterises the teaching concept "Support scaffold"?', 'Temporary assistance that makes a task accessible', 'Teaching through multiple modes such as audio visual and text', 'A group with varied proficiency or learning needs', 'Different versions of a task with varying demands', 'An additional demanding activity for learners who are ready'],
+      [196, 'Complete the definition of open-ended task: It involves', 'An activity allowing responses at different complexity levels', 'The rate at which a particular learner progresses', 'Changing group membership according to activity needs', 'An additional demanding activity for learners who are ready', 'Temporary assistance that makes a task accessible'],
+      [197, 'In foreign language education, which description best defines "Peer tutoring"?', "A learner supporting another learner's progress", 'Ensuring all learners can engage meaningfully', 'Different versions of a task with varying demands', 'Temporary assistance that makes a task accessible', 'An activity allowing responses at different complexity levels'],
+      [198, 'Complete the statement: ___ refers to teaching through multiple modes such as audio visual and text.', 'Multimodal instruction', 'Support scaffold', 'Flexible grouping', 'Individual learning pace', 'Tiered task'],
+      [199, 'A teacher is planning work involving "Individual learning pace". Which description correctly captures this concept?', 'The rate at which a particular learner progresses', 'Changing group membership according to activity needs', 'Temporary assistance that makes a task accessible', "A learner supporting another learner's progress", 'Teaching through multiple modes such as audio visual and text'],
+      [200, 'In foreign language education, which description best defines "Inclusive participation"?', 'Ensuring all learners can engage meaningfully', 'Different versions of a task with varying demands', 'An activity allowing responses at different complexity levels', 'Teaching through multiple modes such as audio visual and text', 'The rate at which a particular learner progresses'],
+      [201, 'In foreign language education, which description best defines "Recast"?', "Reformulating a learner's utterance correctly without explicit criticism", 'A hint about a language rule without giving the correction', 'Responding to an error as it occurs', 'A learner identifying and repairing their own error', 'Focusing correction on chosen error types rather than every error'],
+      [202, 'Which statement most accurately characterises the teaching concept "Clarification request"?', 'Indicating that an utterance was not understood', 'Directly providing the correct form', 'A learner suggesting a correction to another learner', 'Focusing correction on chosen error types rather than every error', "Reformulating a learner's utterance correctly without explicit criticism"],
+      [203, 'A teacher is planning work involving "Elicited repair". Which description correctly captures this concept?', 'Prompting a learner to correct their own utterance', 'Addressing errors after a communicative activity', 'A learner identifying and repairing their own error', "Reformulating a learner's utterance correctly without explicit criticism", 'Indicating that an utterance was not understood'],
+      [204, 'Complete the statement: ___ refers to a hint about a language rule without giving the correction.', 'Metalinguistic clue', 'Selective correction', 'Clarification request', 'Self-correction', 'Recast'],
+      [205, 'Which statement most accurately characterises the teaching concept "Explicit correction"?', 'Directly providing the correct form', 'A learner suggesting a correction to another learner', "Reformulating a learner's utterance correctly without explicit criticism", 'Prompting a learner to correct their own utterance', 'A hint about a language rule without giving the correction'],
+      [206, 'A teacher is planning work involving "Delayed correction". Which description correctly captures this concept?', 'Addressing errors after a communicative activity', 'A learner identifying and repairing their own error', 'Indicating that an utterance was not understood', 'A hint about a language rule without giving the correction', 'Directly providing the correct form'],
+      [207, 'In foreign language education, which description best defines "Immediate correction"?', 'Responding to an error as it occurs', 'Focusing correction on chosen error types rather than every error', 'Prompting a learner to correct their own utterance', 'Directly providing the correct form', 'Addressing errors after a communicative activity'],
+      [208, 'Which statement most accurately characterises the teaching concept "Peer correction"?', 'A learner suggesting a correction to another learner', "Reformulating a learner's utterance correctly without explicit criticism", 'A hint about a language rule without giving the correction', 'Addressing errors after a communicative activity', 'Responding to an error as it occurs'],
+      [209, 'In a methodology seminar, students discuss self-correction. Which statement is correct?', 'A learner identifying and repairing their own error', 'Indicating that an utterance was not understood', 'Directly providing the correct form', 'Responding to an error as it occurs', 'A learner suggesting a correction to another learner'],
+      [210, 'In foreign language education, which description best defines "Selective correction"?', 'Focusing correction on chosen error types rather than every error', 'Prompting a learner to correct their own utterance', 'Addressing errors after a communicative activity', 'A learner suggesting a correction to another learner', 'A learner identifying and repairing their own error'],
+      [211, 'Which explanation best describes listening for gist in foreign language education?', 'Listening to identify the main idea', 'Using context and prior knowledge to interpret input', "An activity extending the recording's ideas", 'A written record of spoken audio', 'Hearing material again with a clear purpose'],
+      [212, 'Which statement most accurately characterises the teaching concept "Listening for detail"?', 'Listening to find specific facts or information', 'Anticipating content before hearing a recording', 'A recording produced for real communicative purposes', 'Hearing material again with a clear purpose', 'Listening to identify the main idea'],
+      [213, 'A teacher is planning work involving "Bottom-up processing". Which description correctly captures this concept?', 'Building meaning from sounds words and structures', 'An activity completed during audio input', 'A written record of spoken audio', 'Listening to identify the main idea', 'Listening to find specific facts or information'],
+      [214, 'Complete the definition of top-down processing: It involves', 'Using context and prior knowledge to interpret input', "An activity extending the recording's ideas", 'Hearing material again with a clear purpose', 'Listening to find specific facts or information', 'Building meaning from sounds words and structures'],
+      [215, 'Which statement most accurately characterises the teaching concept "Pre-listening prediction"?', 'Anticipating content before hearing a recording', 'A recording produced for real communicative purposes', 'Listening to identify the main idea', 'Building meaning from sounds words and structures', 'Using context and prior knowledge to interpret input'],
+      [216, 'Complete the statement: ___ refers to an activity completed during audio input.', 'While-listening task', 'Post-listening task', 'Top-down processing', 'Authentic audio', 'Repeated listening'],
+      [217, 'In foreign language education, which description best defines "Post-listening task"?', "An activity extending the recording's ideas", 'Hearing material again with a clear purpose', 'Building meaning from sounds words and structures', 'Anticipating content before hearing a recording', 'An activity completed during audio input'],
+      [218, 'Which statement most accurately characterises the teaching concept "Authentic audio"?', 'A recording produced for real communicative purposes', 'Listening to identify the main idea', 'Using context and prior knowledge to interpret input', 'An activity completed during audio input', "An activity extending the recording's ideas"],
+      [219, 'A teacher is planning work involving "Listening transcript". Which description correctly captures this concept?', 'A written record of spoken audio', 'Listening to find specific facts or information', 'Anticipating content before hearing a recording', "An activity extending the recording's ideas", 'A recording produced for real communicative purposes'],
+      [220, 'In foreign language education, which description best defines "Repeated listening"?', 'Hearing material again with a clear purpose', 'Building meaning from sounds words and structures', 'An activity completed during audio input', 'A recording produced for real communicative purposes', 'A written record of spoken audio'],
+      [221, 'In foreign language education, which description best defines "Communicative purpose"?', 'The reason for speaking to another person', 'A question or statement designed to stimulate talk', 'Ability to manage and respond within conversation', 'Two-way sharing of knowledge or experiences', 'Practice before a more independent oral performance'],
+      [222, 'Which statement characterises the teaching concept "Fluency activity"?', 'A task emphasizing sustained expression of ideas', 'Giving reasons and examples to support a view', 'A structure offering useful phrases for oral responses', 'Practice before a more independent oral performance', 'The reason for speaking to another person'],
+      [223, 'A teacher is planning work involving "Role allocation". Which description correctly captures this concept?', 'Assigning responsibilities or characters in a speaking task', 'Clarifying or reformulating messages to reach understanding', 'Two-way sharing of knowledge or experiences', 'The reason for speaking to another person', 'A task emphasizing sustained expression of ideas'],
+      [224, 'In foreign language education, which description best defines "Discussion prompt"?', 'A question or statement designed to stimulate talk', 'Ability to manage and respond within conversation', 'Practice before a more independent oral performance', 'A task emphasizing sustained expression of ideas', 'Assigning responsibilities or characters in a speaking task'],
+      [225, 'Which methodological term matches this description: giving reasons and examples to support a view?', 'Opinion justification', 'Speaking frame', 'Discussion prompt', 'Negotiation of meaning', 'Speaking rehearsal'],
+      [226, 'A teacher is planning work involving "Negotiation of meaning". Which description correctly captures this concept?', 'Clarifying or reformulating messages to reach understanding', 'Two-way sharing of knowledge or experiences', 'A task emphasizing sustained expression of ideas', 'A question or statement designed to stimulate talk', 'Giving reasons and examples to support a view'],
+      [227, 'In foreign language education, which description best defines "Interactional competence"?', 'Ability to manage and respond within conversation', 'Practice before a more independent oral performance', 'Assigning responsibilities or characters in a speaking task', 'Giving reasons and examples to support a view', 'Clarifying or reformulating messages to reach understanding'],
+      [228, 'Which statement most accurately characterises the teaching concept "Speaking frame"?', 'A structure offering useful phrases for oral responses', 'The reason for speaking to another person', 'A question or statement designed to stimulate talk', 'Clarifying or reformulating messages to reach understanding', 'Ability to manage and respond within conversation'],
+      [229, 'A teacher is planning work involving "Information exchange". Which description correctly captures this concept?', 'Two-way sharing of knowledge or experiences', 'A task emphasizing sustained expression of ideas', 'Giving reasons and examples to support a view', 'Ability to manage and respond within conversation', 'A structure offering useful phrases for oral responses'],
+      [230, 'In foreign language education, which description best defines "Speaking rehearsal"?', 'Practice before a more independent oral performance', 'Assigning responsibilities or characters in a speaking task', 'Clarifying or reformulating messages to reach understanding', 'A structure offering useful phrases for oral responses', 'Two-way sharing of knowledge or experiences'],
+      [231, 'In foreign language education, which description best defines "Phoneme"?', 'A sound category that distinguishes meaning in a language', 'Prominence given to selected words in an utterance', 'The pattern of stressed and unstressed elements in speech', 'Ability to notice and manipulate individual speech sounds', 'Demonstrating target sound patterns for learners'],
+      [232, 'Which statement most accurately characterises the teaching concept "Minimal pair"?', 'Two words differing by one phoneme', 'Patterns of pitch movement in speech', 'The physical production of speech sounds', 'Demonstrating target sound patterns for learners', 'A sound category that distinguishes meaning in a language'],
+      [233, 'A teacher is planning work involving "Word stress". Which description correctly captures this concept?', 'Relative prominence of a syllable within a word', 'Changes in pronunciation when words occur together', 'Ability to notice and manipulate individual speech sounds', 'A sound category that distinguishes meaning in a language', 'Two words differing by one phoneme'],
+      [234, 'In foreign language education, which description best defines "Sentence stress"?', 'Prominence given to selected words in an utterance', 'The pattern of stressed and unstressed elements in speech', 'Demonstrating target sound patterns for learners', 'Two words differing by one phoneme', 'Relative prominence of a syllable within a word'],
+      [235, 'Which explanation best describes intonation in foreign language education?', 'Patterns of pitch movement in speech', 'The physical production of speech sounds', 'A sound category that distinguishes meaning in a language', 'Relative prominence of a syllable within a word', 'Prominence given to selected words in an utterance'],
+      [236, 'A teacher is planning work involving "Connected speech". Which description correctly captures this concept?', 'Changes in pronunciation when words occur together', 'Ability to notice and manipulate individual speech sounds', 'Two words differing by one phoneme', 'Prominence given to selected words in an utterance', 'Patterns of pitch movement in speech'],
+      [237, 'In foreign language education, which description best defines "Rhythm"?', 'The pattern of stressed and unstressed elements in speech', 'Demonstrating target sound patterns for learners', 'Relative prominence of a syllable within a word', 'Patterns of pitch movement in speech', 'Changes in pronunciation when words occur together'],
+      [238, 'Which statement most accurately characterises the teaching concept "Articulation"?', 'The physical production of speech sounds', 'A sound category that distinguishes meaning in a language', 'Prominence given to selected words in an utterance', 'Changes in pronunciation when words occur together', 'The pattern of stressed and unstressed elements in speech'],
+      [239, 'A teacher is planning work involving "Phonemic awareness". Which description correctly captures this concept?', 'Ability to notice and manipulate individual speech sounds', 'Two words differing by one phoneme', 'Patterns of pitch movement in speech', 'The pattern of stressed and unstressed elements in speech', 'The physical production of speech sounds'],
+      [240, 'Complete the statement: ___ refers to demonstrating target sound patterns for learners.', 'Pronunciation modelling', 'Intonation', 'Word stress', 'Phonemic awareness', 'Articulation'],
+      [241, 'In foreign language education, which description best defines "Phonics"?', 'Teaching links between letters and speech sounds', 'A familiar word recognized rapidly as a whole', 'A relationship between written letters and sounds', 'Supported reading in a small group', 'Reading with appropriate accuracy speed and expression'],
+      [242, 'Which statement most accurately characterises the teaching concept "Decoding"?', 'Converting written symbols into spoken word forms', 'Understanding how written text is organized and used', 'Teacher and learners reading a text together', 'Reading with appropriate accuracy speed and expression', 'Teaching links between letters and speech sounds'],
+      [243, 'Which methodological term matches this description: a functional unit of a writing system?', 'Grapheme', 'Guided reading', 'Shared reading', 'Reading fluency', 'Sight word'],
+      [244, 'In foreign language education, which description best defines "Sight word"?', 'A familiar word recognized rapidly as a whole', 'A relationship between written letters and sounds', 'Reading with appropriate accuracy speed and expression', 'Converting written symbols into spoken word forms', 'A functional unit of a writing system'],
+      [245, 'Which statement most accurately characterises the teaching concept "Print awareness"?', 'Understanding how written text is organized and used', 'Teacher and learners reading a text together', 'Teaching links between letters and speech sounds', 'A functional unit of a writing system', 'A familiar word recognized rapidly as a whole'],
+      [246, 'Complete the statement: ___ refers to awareness of sound units such as syllables and rhymes.', 'Phonological awareness', 'Reading fluency', 'Guided reading', 'Phonics', 'Shared reading'],
+      [247, 'In foreign language education, which description best defines "Letter-sound correspondence"?', 'A relationship between written letters and sounds', 'Reading with appropriate accuracy speed and expression', 'A functional unit of a writing system', 'Understanding how written text is organized and used', 'Awareness of sound units such as syllables and rhymes'],
+      [248, 'Which statement most accurately characterises the teaching concept "Shared reading"?', 'Teacher and learners reading a text together', 'Teaching links between letters and speech sounds', 'A familiar word recognized rapidly as a whole', 'Awareness of sound units such as syllables and rhymes', 'A relationship between written letters and sounds'],
+      [249, 'A teacher is planning work involving "Guided reading". Which description correctly captures this concept?', 'Supported reading in a small group', 'Converting written symbols into spoken word forms', 'Understanding how written text is organized and used', 'A relationship between written letters and sounds', 'Teacher and learners reading a text together'],
+      [250, 'In foreign language education, which description best defines "Reading fluency"?', 'Reading with appropriate accuracy speed and expression', 'A functional unit of a writing system', 'Awareness of sound units such as syllables and rhymes', 'Teacher and learners reading a text together', 'Supported reading in a small group'],
+      [251, 'In foreign language education, which description best defines "Intensive reading"?', 'Close reading of a relatively short text', 'Constructing meaning from written text', 'Producing written text orally', 'The linguistic and conceptual demands of a passage', 'Allowing learners to select texts aligned with their interests'],
+      [252, 'Complete the statement: ___ refers to reading substantial amounts for meaning and enjoyment.', 'Extensive reading', 'Reading aloud', 'Reading choice', 'Reading comprehension', 'Inference-making'],
+      [253, 'A teacher is planning work involving "Reading stamina". Which description correctly captures this concept?', 'Ability to sustain reading over time', 'Combining textual clues with background knowledge', 'The linguistic and conceptual demands of a passage', 'Close reading of a relatively short text', 'Reading substantial amounts for meaning and enjoyment'],
+      [254, 'In foreign language education, which description best defines "Reading comprehension"?', 'Constructing meaning from written text', 'Producing written text orally', 'Allowing learners to select texts aligned with their interests', 'Reading substantial amounts for meaning and enjoyment', 'Ability to sustain reading over time'],
+      [255, 'Which statement characterises the teaching concept "Reading strategy"?', 'A purposeful procedure supporting understanding', 'Reading without vocalizing the text', 'Close reading of a relatively short text', 'Ability to sustain reading over time', 'Constructing meaning from written text'],
+      [256, 'A teacher is planning work involving "Inference-making". Which description correctly captures this concept?', 'Combining textual clues with background knowledge', 'The linguistic and conceptual demands of a passage', 'Reading substantial amounts for meaning and enjoyment', 'Constructing meaning from written text', 'A purposeful procedure supporting understanding'],
+      [257, 'In foreign language education, which description defines "Reading aloud"?', 'Producing written text orally', 'Allowing learners to select texts aligned with their interests', 'Ability to sustain reading over time', 'A purposeful procedure supporting understanding', 'Combining textual clues with background knowledge'],
+      [258, 'Which statement most accurately characterises the teaching concept "Silent reading"?', 'Reading without vocalizing the text', 'Close reading of a relatively short text', 'Constructing meaning from written text', 'Combining textual clues with background knowledge', 'Producing written text orally'],
+      [259, 'A teacher is planning work involving "Text difficulty". Which description correctly captures this concept?', 'The linguistic and conceptual demands of a passage', 'Reading substantial amounts for meaning and enjoyment', 'A purposeful procedure supporting understanding', 'Producing written text orally', 'Reading without vocalizing the text'],
+      [260, 'In foreign language education, which description best defines "Reading choice"?', 'Allowing learners to select texts aligned with their interests', 'Ability to sustain reading over time', 'Combining textual clues with background knowledge', 'Reading without vocalizing the text', 'The linguistic and conceptual demands of a passage'],
+      [261, 'In foreign language education, which description best defines "Formal writing"?', 'Written language suited to academic or professional contexts', 'Planning drafting revising and editing a text', 'Correcting grammar spelling and punctuation', 'A stimulus or instruction that initiates writing', 'The intended readers of a written text'],
+      [262, 'Complete the definition of informal writing: It involves', 'Written language suited to familiar personal contexts', 'An initial version of a piece of writing', "A reader's suggestions for improving a draft", 'The intended readers of a written text', 'Written language suited to academic or professional contexts'],
+      [263, 'A teacher is planning work involving "Freewriting". Which description correctly captures this concept?', 'Writing continuously without editing every sentence', 'Improving content organization and clarity', 'A stimulus or instruction that initiates writing', 'Written language suited to academic or professional contexts', 'Written language suited to familiar personal contexts'],
+      [264, 'Complete the statement: ___ refers to planning drafting revising and editing a text.', 'Process writing', 'Informal writing', 'Peer response', 'Revising', 'Draft'],
+      [265, 'Which statement most accurately characterises the teaching concept "Draft"?', 'An initial version of a piece of writing', "A reader's suggestions for improving a draft", 'Written language suited to academic or professional contexts', 'Writing continuously without editing every sentence', 'Planning drafting revising and editing a text'],
+      [266, 'A teacher is planning work involving "Revising". Which description correctly captures this concept?', 'Improving content organization and clarity', 'A stimulus or instruction that initiates writing', 'Written language suited to familiar personal contexts', 'Planning drafting revising and editing a text', 'An initial version of a piece of writing'],
+      [267, 'In foreign language education, which description best defines "Editing"?', 'Correcting grammar spelling and punctuation', 'The intended readers of a written text', 'Writing continuously without editing every sentence', 'An initial version of a piece of writing', 'Improving content organization and clarity'],
+      [268, 'Which statement most accurately characterises the teaching concept "Peer response"?', "A reader's suggestions for improving a draft", 'Written language suited to academic or professional contexts', 'Planning drafting revising and editing a text', 'Improving content organization and clarity', 'Correcting grammar spelling and punctuation'],
+      [269, 'A teacher is planning work involving "Writing prompt". Which description correctly captures this concept?', 'A stimulus or instruction that initiates writing', 'Written language suited to familiar personal contexts', 'An initial version of a piece of writing', 'Correcting grammar spelling and punctuation', "A reader's suggestions for improving a draft"],
+      [270, 'Complete the statement: ___ refers to the intended readers of a written text.', 'Audience', 'Formal writing', 'Revising', 'Informal writing', 'Draft'],
+      [271, 'In foreign language education, which description best defines "Teacher talk"?', 'Language used by the teacher during instruction', 'A question with a limited set of possible answers', 'A question used to elicit knowledge already known to the teacher', 'Demonstrating a task before learners attempt it', 'A deliberate pause giving learners time to respond'],
+      [272, 'Which statement most accurately characterises the teaching concept "Instruction checking"?', 'Confirming that learners understand task procedures', 'A follow-up asking for deeper explanation', 'Restating an idea in clearer or different words', 'A deliberate pause giving learners time to respond', 'Language used by the teacher during instruction'],
+      [273, 'Which methodological term matches this description: a question allowing varied extended responses?', 'Open question', 'Teacher talk', 'Modelling instruction', 'Referential question', 'Probing question'],
+      [274, 'In foreign language education, which description best defines "Closed question"?', 'A question with a limited set of possible answers', 'A question used to elicit knowledge already known to the teacher', 'A deliberate pause giving learners time to respond', 'Confirming that learners understand task procedures', 'A question allowing varied extended responses'],
+      [275, 'Which statement most accurately characterises the teaching concept "Probing question"?', 'A follow-up asking for deeper explanation', 'Restating an idea in clearer or different words', 'Language used by the teacher during instruction', 'A question allowing varied extended responses', 'A question with a limited set of possible answers'],
+      [276, 'Complete the statement: ___ refers to a question that requires students to draw conclusions from information rather than find directly stated answers.', 'Inferential question', 'Referential question', 'Display question', 'Probing question', 'Instruction-checking question'],
+      [277, 'In foreign language education, which description best defines "Display question"?', 'A question used to elicit knowledge already known to the teacher', 'A deliberate pause giving learners time to respond', 'A question allowing varied extended responses', 'A follow-up asking for deeper explanation', 'A question whose answer the teacher does not already know'],
+      [278, 'Which statement most accurately characterises the teaching concept "Rephrasing"?', 'Restating an idea in clearer or different words', 'Language used by the teacher during instruction', 'A question with a limited set of possible answers', 'A question whose answer the teacher does not already know', 'A question used to elicit knowledge already known to the teacher'],
+      [279, 'A teacher is planning work involving "Modelling instruction". Which description correctly captures this concept?', 'Demonstrating a task before learners attempt it', 'Confirming that learners understand task procedures', 'A follow-up asking for deeper explanation', 'A question used to elicit knowledge already known to the teacher', 'Restating an idea in clearer or different words'],
+      [280, 'In foreign language education, which description best defines "Wait time after questioning"?', 'A deliberate pause giving learners time to respond', 'A question allowing varied extended responses', 'A question whose answer the teacher does not already know', 'Restating an idea in clearer or different words', 'Demonstrating a task before learners attempt it'],
+      [281, 'In foreign language education, which description best defines "Cultural content"?', 'Material about practices values and products of communities', 'A statement of disciplinary knowledge to be learned', 'Exploring similarities and differences between cultural practices', 'Literary work originally written for a general readership', 'Helping people understand meanings across cultural contexts'],
+      [282, 'Which statement most accurately characterises the teaching concept "Intercultural reflection"?', 'Examining similarities and differences without stereotyping', 'A statement of language needed to work with content', 'An implicit viewpoint conveyed through teaching material', 'Helping people understand meanings across cultural contexts', 'Material about practices values and products of communities'],
+      [283, 'A teacher is planning work involving "CLIL". Which description correctly captures this concept?', 'Teaching subject content and language together', 'A poem story or play used as learning material', 'Literary work originally written for a general readership', 'Material about practices values and products of communities', 'Examining similarities and differences without stereotyping'],
+      [284, 'In foreign language education, which description best defines "Content objective"?', 'A statement of disciplinary knowledge to be learned', 'Exploring similarities and differences between cultural practices', 'Helping people understand meanings across cultural contexts', 'Examining similarities and differences without stereotyping', 'Teaching subject content and language together'],
+      [285, 'Which statement most accurately characterises the teaching concept "Language objective"?', 'A statement of language needed to work with content', 'An implicit viewpoint conveyed through teaching material', 'Material about practices values and products of communities', 'Teaching subject content and language together', 'A statement of disciplinary knowledge to be learned'],
+      [286, 'A teacher is planning work involving "Literary text". Which description correctly captures this concept?', 'A poem story or play used as learning material', 'Literary work originally written for a general readership', 'Examining similarities and differences without stereotyping', 'A statement of disciplinary knowledge to be learned', 'A statement of language needed to work with content'],
+      [287, 'In foreign language education, which description best defines "Cultural comparison"?', 'Exploring similarities and differences between cultural practices', 'Helping people understand meanings across cultural contexts', 'Teaching subject content and language together', 'A statement of language needed to work with content', 'A poem story or play used as learning material'],
+      [288, 'Complete the statement: ___ refers to an implicit viewpoint conveyed through teaching material.', 'Underlying message', 'Intercultural reflection', 'Cultural mediation', 'Cultural content', 'Cultural comparison'],
+      [289, 'A teacher is planning work involving "Authentic literature". Which description correctly captures this concept?', 'Literary work originally written for a general readership', 'Examining similarities and differences without stereotyping', 'A statement of language needed to work with content', 'Exploring similarities and differences between cultural practices', 'An implicit viewpoint conveyed through teaching material'],
+      [290, 'In foreign language education, which description best defines "Cultural mediation"?', 'Helping people understand meanings across cultural contexts', 'Teaching subject content and language together', 'A poem story or play used as learning material', 'An implicit viewpoint conveyed through teaching material', 'Literary work originally written for a general readership'],
+      [291, 'In foreign language education, which description best defines "Collaborative task"?', 'An activity requiring learners to contribute toward a shared result', 'A situation where group members rely on each other to succeed', 'An approach where initial content study precedes active classwork', 'Learners moving between different activity stations', 'A format combining in-person and remote participants'],
+      [292, 'Complete the definition of pair rotation: It involves', 'Changing partners between task rounds', "Each member's responsibility for contributing to group work", 'An asynchronous space for written interaction', 'A format combining in-person and remote participants', 'An activity requiring learners to contribute toward a shared result'],
+      [293, 'A teacher is planning work involving "Group roles". Which description correctly captures this concept?', 'Assigned responsibilities within a collaborative group', 'A separate virtual space for small-group discussion', 'Learners moving between different activity stations', 'An activity requiring learners to contribute toward a shared result', 'Changing partners between task rounds'],
+      [294, 'Complete the statement: ___ refers to a situation where group members rely on each other to succeed.', 'Positive interdependence', 'Online discussion forum', 'Group roles', 'Pair rotation', 'Station rotation'],
+      [295, 'Which statement most accurately characterises the teaching concept "Individual accountability"?', "Each member's responsibility for contributing to group work", 'An asynchronous space for written interaction', 'An activity requiring learners to contribute toward a shared result', 'Assigned responsibilities within a collaborative group', 'A situation where group members rely on each other to succeed'],
+      [296, 'Which statement best explains evidence-based validity in language assessment?', 'A test is considered valid when factual evidence supports the interpretation and intended use of its results', 'A test is valid when all learners receive similar scores', 'A test is valid when it contains many difficult questions', 'A test is valid when it can be scored quickly', 'A test is valid when it is administered several times'],
+      [297, 'Which methodological term matches this description: an approach where initial content study precedes active classwork?', 'Flipped classroom', 'Pair rotation', 'Station rotation', 'Hybrid participation', 'Online discussion forum'],
+      [298, 'Which statement most accurately characterises the teaching concept "Online discussion forum"?', 'An asynchronous space for written interaction', 'An activity requiring learners to contribute toward a shared result', 'A situation where group members rely on each other to succeed', 'A separate virtual space for small-group discussion', 'An approach where initial content study precedes active classwork'],
+      [299, 'Which teaching approach allows students to study new material at home and practise it through interactive activities in class?', 'Flipped classroom', 'Station rotation', 'Collaborative learning', 'Project-based learning', 'Blended learning'],
+      [300, 'Complete the statement: ___ refers to a format combining in-person and remote participants.', 'Hybrid participation', 'Collaborative task', 'Group roles', 'Pair rotation', 'Online discussion forum']
+    ];
+
+    // Normalize into {id, q, a, o} objects where option A (index 2) is always the correct answer
+    const QUESTIONS = RAW_QUESTIONS.map(r => ({
+      id: r[0],
+      q: r[1],
+      a: r[2],
+      o: [r[2], r[3], r[4], r[5], r[6]]
+    }));
+
+    // App State
+    let currentMode = 'part1';
+    let quizList = [];
+    let currentIndex = 0;
+    let score = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let wrongQuestions = [];
+    let answered = false;
+    // Stores { options: [...], selected: string | null, isCorrect: boolean | null } per question index
+    let userAnswers = [];
+
+    const LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+    // Fisher-Yates shuffle
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getModeLabel(mode) {
+      switch (mode) {
+        case 'part1': return 'Часть 1 (1–100)';
+        case 'part2': return 'Часть 2 (101–200)';
+        case 'part3': return 'Часть 3 (201–300)';
+        case 'all': return 'Все 300 вопросов';
+        case 'wrong': return 'Работа над ошибками';
+        default: return 'Тест';
+      }
+    }
+
+    function showScreen(screenId) {
+      document.getElementById('home-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('results-screen').classList.add('hidden');
+      document.getElementById('top-progress-wrap').classList.add('hidden');
+      document.getElementById('next-wrap').classList.add('hidden');
+
+      document.getElementById(screenId).classList.remove('hidden');
+      if (screenId === 'quiz-screen') {
+        document.getElementById('top-progress-wrap').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      showScreen('home-screen');
+    }
+
+    function startMode(mode) {
+      currentMode = mode;
+      let subset = [];
+      if (mode === 'part1') subset = QUESTIONS.filter(q => q.id >= 1 && q.id <= 100);
+      else if (mode === 'part2') subset = QUESTIONS.filter(q => q.id >= 101 && q.id <= 200);
+      else if (mode === 'part3') subset = QUESTIONS.filter(q => q.id >= 201 && q.id <= 300);
+      else subset = QUESTIONS.slice();
+
+      initQuiz(subset);
+    }
+
+    function startWrongOnly() {
+      if (wrongQuestions.length === 0) return;
+      currentMode = 'wrong';
+      initQuiz(wrongQuestions.slice());
+    }
+
+    function restartCurrentMode() {
+      if (currentMode === 'wrong' && wrongQuestions.length > 0) {
+        startWrongOnly();
+      } else {
+        startMode(currentMode === 'wrong' ? 'all' : currentMode);
+      }
+    }
+
+    function initQuiz(list) {
+      quizList = shuffle(list);
+      currentIndex = 0;
+      score = 0;
+      streak = 0;
+      bestStreak = 0;
+      wrongQuestions = [];
+      answered = false;
+      userAnswers = quizList.map(item => ({
+        options: shuffle(item.o),
+        selected: null,
+        isCorrect: null
+      }));
+
+      showScreen('quiz-screen');
+      renderQuestion();
+    }
+
+    function updateHeader() {
+      const total = quizList.length;
+      const num = Math.min(currentIndex + 1, total);
+      const answeredCount = userAnswers.filter(a => a.selected !== null).length;
+      const pct = Math.round((answeredCount / total) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('stat-progress').textContent = `${num} / ${total}`;
+      document.getElementById('stat-score').textContent = `✓ ${score}`;
+      document.getElementById('stat-streak').textContent = `🔥 ${streak}`;
+    }
+
+    function renderQuestion() {
+      const item = quizList[currentIndex];
+      const state = userAnswers[currentIndex];
+      answered = state.selected !== null;
+
+      updateHeader();
+
+      document.getElementById('q-id-badge').textContent = `#${item.id}`;
+      document.getElementById('q-mode-label').textContent = getModeLabel(currentMode);
+      document.getElementById('q-text').textContent = item.q;
+
+      // Re-trigger subtle animation
+      const qCard = document.getElementById('question-card');
+      qCard.classList.remove('animate-pop');
+      void qCard.offsetWidth;
+      qCard.classList.add('animate-pop');
+
+      const fb = document.getElementById('feedback-banner');
+      fb.classList.add('hidden');
+      fb.classList.remove('bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40', 'bg-rose-500/20', 'text-rose-200', 'border-rose-400/40', 'border');
+      fb.textContent = '';
+
+      const prevBtn = document.getElementById('prev-btn');
+      const nextBtn = document.getElementById('next-btn');
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.textContent =
+        currentIndex === quizList.length - 1 ? 'Показать результаты →' : 'Далее →';
+
+      // Show bottom navigation bar if question is already answered OR user can go back
+      const nextWrap = document.getElementById('next-wrap');
+      if (answered || currentIndex > 0) {
+        nextWrap.classList.remove('hidden');
+      } else {
+        nextWrap.classList.add('hidden');
+      }
+
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+
+      state.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-card w-full rounded-2xl p-4 text-left text-white font-medium text-sm sm:text-base flex items-start gap-3 shadow-md';
+        btn.dataset.value = optText;
+        btn.innerHTML = `
+          <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-900/70 border border-slate-600/60 flex items-center justify-center text-xs font-extrabold">${LETTERS[idx]}</span>
+          <span class="leading-snug pt-0.5">${escapeHtml(optText)}</span>
+        `;
+
+        if (answered) {
+          btn.disabled = true;
+          if (optText === item.a) {
+            btn.classList.add('opt-correct');
+          } else if (optText === state.selected && !state.isCorrect) {
+            btn.classList.add('opt-wrong');
+          } else {
+            btn.classList.add('opt-dim');
+          }
+        } else {
+          btn.addEventListener('click', () => handleAnswer(btn, optText, item));
+        }
+
+        container.appendChild(btn);
+      });
+
+      if (answered) {
+        if (state.isCorrect) {
+          fb.classList.remove('hidden');
+          fb.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border', 'border-emerald-400/40');
+          fb.textContent = 'Верно! Отличный ответ ✓';
+        } else {
+          fb.classList.remove('hidden');
+          fb.classList.add('bg-rose-500/20', 'text-rose-200', 'border', 'border-rose-400/40');
+          fb.textContent = 'Неверно — правильный ответ подсвечен зелёным';
+        }
+      }
+    }
+
+    function handleAnswer(selectedBtn, selectedText, item) {
+      if (answered) return;
+      answered = true;
+
+      const isCorrect = selectedText === item.a;
+      userAnswers[currentIndex].selected = selectedText;
+      userAnswers[currentIndex].isCorrect = isCorrect;
+
+      const buttons = document.querySelectorAll('#options-container button');
+
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.value === item.a) {
+          btn.classList.add('opt-correct');
+        } else if (btn === selectedBtn && !isCorrect) {
+          btn.classList.add('opt-wrong');
+        } else {
+          btn.classList.add('opt-dim');
+        }
+      });
+
+      const fb = document.getElementById('feedback-banner');
+      fb.classList.remove('hidden', 'bg-emerald-500/20', 'text-emerald-300', 'border-emerald-400/40', 'bg-rose-500/20', 'text-rose-200', 'border-rose-400/40', 'border');
+
+      if (isCorrect) {
+        score++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        fb.classList.add('bg-emerald-500/20', 'text-emerald-300', 'border', 'border-emerald-400/40');
+        fb.textContent = streak >= 3 ? `Верно! Серия: ${streak} 🔥` : 'Верно! Отличный ответ ✓';
+      } else {
+        streak = 0;
+        if (!wrongQuestions.some(q => q.id === item.id)) {
+          wrongQuestions.push(item);
+        }
+        fb.classList.add('bg-rose-500/20', 'text-rose-200', 'border', 'border-rose-400/40');
+        fb.textContent = 'Неверно — правильный ответ подсвечен зелёным';
+      }
+
+      // Update live stats & progress bar
+      updateHeader();
+
+      document.getElementById('prev-btn').disabled = currentIndex === 0;
+      document.getElementById('next-wrap').classList.remove('hidden');
+    }
+
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextQuestion() {
+      if (currentIndex < quizList.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      const total = quizList.length;
+      const pct = Math.round((score / total) * 100);
+
+      document.getElementById('res-score').textContent = `${score}/${total}`;
+      document.getElementById('res-percent').textContent = `${pct}%`;
+      document.getElementById('res-streak').textContent = `🔥 ${bestStreak}`;
+
+      let emoji = '💪';
+      let sub = 'Хорошая тренировка! Повтори ошибки и результат будет ещё выше.';
+      if (pct === 100) {
+        emoji = '🏆';
+        sub = 'Идеально! Ты готов к сессии на все 100%!';
+      } else if (pct >= 85) {
+        emoji = '🎉';
+        sub = 'Отличный результат! Почти всё правильно.';
+      } else if (pct >= 65) {
+        emoji = '👍';
+        sub = 'Неплохо! Пройдись по ошибкам, чтобы закрепить материал.';
+      }
+
+      document.getElementById('res-emoji').textContent = emoji;
+      document.getElementById('res-subtitle').textContent = sub;
+
+      const retryBtn = document.getElementById('retry-wrong-btn');
+      if (wrongQuestions.length > 0) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.textContent = `Работа над ошибками (${wrongQuestions.length})`;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      showScreen('results-screen');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
